@@ -1,49 +1,44 @@
 import streamlit as st
 
-st.title("sistema de chamados")
+st.title("lista de tarefas")
 
+if "tarefas" not in st.session_state:
+    st.session_state.tarefas=[]
 
-if"chamados" not in st.session_state:
-    st.session_state.chamados = []
+nova_tarefa = st.text_input("digite uma tarefa")
 
-st.subheader("abrir chamado")
-titulo = st.text_input("titulo do chamado")
-descricao= st.text_area("descrição de serviço")
+if st.button("Adicionar"):
 
-if st.button("abrir chamado"):
-    if titulo !="" and descricao != "":
-
-        chamado = {
-            "titulo": titulo,
-            "descricao": descricao,
-            "status": "aberto"
+    if nova_tarefa !="":
+        tarefa={
+            "nome": nova_tarefa,
+            "concluida": False
         }
-        st.session_state.chamados.append(chamado)
-        st.success("chamado aberto com sucesso")
+        st.session_state.tarefas.append(tarefa)
 
-st.subheader("lista de chamados")
-if len(st.session_state.chamados) == 0:
-    st.warning("nenhum chamado aberto")
+st.subheader("minhas tarefas")
 
-else:
-    for i,chamado in enumerate(st.session_state.chamados):
-        st.write(f"{chamado['titulo']}")
-        st.write(f"descricao:{chamado['descricao']}")
-        st.write(f"status:{chamado['status']}")
+for i, tarefa in enumerate(st.session_state.tarefas):
 
+    col1, col2 = st.columns([5, 1])
 
-        novo_status = st.selectbox(
-            "alterar status",
-            ["aberto", "em andamento","finalizado"],
-            key=f"status{i}"
+    with col1:
+        concluida = st.checkbox(
+            tarefa["nome"],
+            value=tarefa["concluida"],
+            key=i
         )
+        tarefa["concluida"] = concluida
 
-        if st.button("atualizar status", key=f"btn{i}"):
-            st.session_state.chamados[i]["status"] = novo_status
-            st.success("status atulizado!")
-            st.rerun()
-        st.divider()
-        
+    with col2:
+        if st.button("x",key=f"delete{i}"):
+            st.session_state.tarefas.pop(i)
+            st.rerun
+
+
+
+
+
 
 
 
